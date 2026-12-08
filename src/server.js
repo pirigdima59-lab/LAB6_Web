@@ -1,24 +1,22 @@
 import 'dotenv/config';
-import express from 'express';
+import { createApp } from './app.js';
 import { db } from './db.js';
 
-const app = express();
 const PORT = Number(process.env.PORT) || 8080;
+const app = createApp();
 
-app.get('/health', async (_req, res) => {
+async function start() {
   try {
     await db.one('SELECT 1 AS ok');
-    res.status(200).json({ status: 'ok', database: 'connected' });
-  } catch {
-    res.status(503).json({
-      error: {
-        code: 'DATABASE_UNAVAILABLE',
-        message: 'Database connection failed',
-      },
-    });
+    console.log('Connected to PostgreSQL successfully');
+  } catch (err) {
+    console.warn('Warning: PostgreSQL is not reachable at startup:', err.message);
   }
-});
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`URL Shortener running on http://localhost:${PORT}`);
+    console.log(`Swagger UI available at http://localhost:${PORT}/docs`);
+  });
+}
+
+start();
